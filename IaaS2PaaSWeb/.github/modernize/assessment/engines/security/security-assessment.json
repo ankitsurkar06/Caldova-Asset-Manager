@@ -1,0 +1,34 @@
+{
+  "GeneratedAt": "2026-12-23T06:19:29.809979Z",
+  "ProjectPath": ".",
+  "Summary": {
+    "TotalFindings": 1,
+    "CveCount": 0,
+    "CweCount": 1,
+    "BySeverity": {
+      "mandatory": 0,
+      "optional": 0,
+      "potential": 1
+    },
+    "ByCategory": {
+      "Credentials & Secrets": 1
+    },
+    "TotalRulesAssessed": 59,
+    "RulesPassed": 58
+  },
+  "CveFindings": [],
+  "CweFindings": [
+    {
+      "Id": "CWE-778",
+      "Name": "Insufficient Logging",
+      "Category": "Credentials & Secrets",
+      "Severity": "potential",
+      "StoryPoint": 3,
+      "Description": "When a security-critical event occurs, the product either does not record the event or omits important details about the event when logging it.",
+      "Files": [
+        "Controllers/AccountController.cs"
+      ],
+      "Explanation": "AccountController handles password sign-in (line 30), external login sign-in (line 125), two-factor sign-in (line 206), and sign-out (line 216), but the controller has no audit logging for authentication outcomes or security events."
+    }
+  ]
+}
