@@ -1,0 +1,32 @@
+{
+  "GeneratedAt": "2026-12-23T06:31:50Z",
+  "ProjectPath": "tests/Caldova.Hosting.Tests",
+  "Summary": {
+    "TotalFindings": 1,
+    "CveCount": 1,
+    "CweCount": 0,
+    "BySeverity": {
+      "mandatory": 1,
+      "optional": 0,
+      "potential": 0
+    },
+    "ByCategory": {
+      "CVE": 1
+    },
+    "TotalRulesAssessed": 59,
+    "RulesPassed": 59
+  },
+  "CveFindings": [
+    {
+      "Id": "CVE-2026-133289",
+      "Name": "Microsoft Security Advisory CVE-2026-133289 - ASP.NET Core Denial of Service Vulnerability",
+      "Category": "CVE",
+      "Severity": "mandatory",
+      "StoryPoint": 1,
+      "Description": "[CVE-2026-133289](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr): Microsoft Security Advisory CVE-2026-133289 - ASP.NET Core Denial of Service Vulnerability\n\nSeverity: HIGH\n\nMicrosoft is releasing this security advisory to provide information about a vulnerability in ASP.NET Core. This advisory provides guidance on updating affected applications and components.\n\nAffected dependencies:\n  - Microsoft.Extensions.Identity.Core:10.0.0 (transitive; no declaration location is recorded for transitive NuGet packages; vulnerable range: >= 10.0.0, <= 10.0.15)\n\nRecommended fix: upgrade affected package(s) to the patched version(s) 10.0.16.",
+      "Files": [],
+      "Explanation": "[CVE-2026-133289](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr): Microsoft Security Advisory CVE-2026-133289 - ASP.NET Core Denial of Service Vulnerability\n\nSeverity: HIGH\n\nMicrosoft is releasing this security advisory to provide information about a vulnerability in ASP.NET Core. This advisory provides guidance on updating affected applications and components.\n\nAffected dependencies:\n  - Microsoft.Extensions.Identity.Core:10.0.0 (transitive; no declaration location is recorded for transitive NuGet packages; vulnerable range: >= 10.0.0, <= 10.0.15)\n\nRecommended fix: upgrade affected package(s) to the patched version(s) 10.0.16."
+    }
+  ],
+  "CweFindings": []
+}
