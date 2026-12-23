@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Assessment - Caldova.Hosting.Tests</title>
+<style>
+:root {
+  --bg-primary: #ffffff;
+  --bg-card: #f8f9fa;
+  --bg-page: #f0f1f3;
+  --text-primary: #24292f;
+  --text-secondary: #57606a;
+  --text-muted: #6b7280;
+  --border-color: #d0d7de;
+  --border-light: #e1e4e8;
+  --link-color: #2563eb;
+  --color-mandatory: #E3008C;
+  --color-potential: #637CEF;
+  --color-optional: #A19F9D;
+  --font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-family); font-size: 13px; color: var(--text-primary); background: var(--bg-primary); line-height: 1.5; margin: 0; padding: 0; }
+a { color: var(--link-color); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Page layout ───────────────────────────────────────────── */
+.main { margin: 0; padding: 24px 32px; background: var(--bg-primary); }
+.back-link { color: var(--text-muted); font-size: 13px; margin-bottom: 16px; display: block; }
+h1 { font-weight: 600; font-size: 20px; color: var(--text-primary); margin-bottom: 20px; }
+
+/* ── Report cards (matches VS Code .vscode-report-card) ──── */
+.report-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 4px; padding: 12px; margin-bottom: 20px; }
+.report-card h2 { font-size: 14px; font-weight: 600; margin: 0; color: var(--text-primary); }
+.report-card-body { margin-top: 16px; }
+
+/* ── Component Information (two-column) ────────────────── */
+.app-info-container { display: flex; gap: 8px; flex-wrap: wrap; }
+.app-info-column { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px; }
+.app-info-row { display: flex; align-items: baseline; }
+.app-info-label { width: 136px; flex-shrink: 0; font-weight: 600; color: var(--text-primary); }
+.app-info-value { flex: 1; color: var(--text-primary); }
+
+/* ── Issue Summary (pie charts + legend) ─────────────────── */
+.cards-container { display: flex; align-items: stretch; gap: 20px; flex-wrap: wrap; }
+.issue-summary-card { flex: 2; }
+.domain-summary-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-around; }
+.domain-summary-item { flex: 1; min-width: 120px; text-align: center; padding: 0 16px; border-right: 1px solid var(--border-light); }
+.domain-summary-item:last-child { border-right: none; }
+.domain-summary-item h3 { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-top: 8px; }
+.domain-summary-item .count { font-size: 12px; color: var(--text-secondary); }
+.criticality-legend { display: flex; flex-wrap: wrap; gap: 15px; padding-top: 12px; justify-content: center; }
+.criticality-legend .legend-item { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.legend-swatch { display: inline-block; width: 1em; height: 1em; border-radius: 2px; }
+
+/* ── Issue list tables ───────────────────────────────────── */
+.issue-section { margin-top: 20px; }
+.issue-section h2 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.issue-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 600px; }
+.issue-table th { text-align: left; text-transform: uppercase; font-weight: 600; font-size: calc(13px * 0.875); padding: 6px 8px; background: var(--bg-card); border-bottom: 1px solid var(--border-color); color: var(--text-secondary); position: sticky; top: 0; z-index: 1; }
+.issue-table td { padding: 12px 8px; border-bottom: 1px solid var(--border-light); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.col-issue { width: 55%; }
+.col-criticality { width: 25%; }
+.col-storypoint { width: 20%; }
+
+/* ── Target dropdown ─────────────────────────────────────── */
+.target-select-container { margin: 4px 0 16px 0; display: flex; align-items: center; gap: 8px; }
+.target-select-container label { font-weight: 600; color: var(--text-primary); font-size: 14px; }
+.target-select-container select { font-family: var(--font-family); font-size: 13px; padding: 4px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-primary); color: var(--text-primary); cursor: pointer; }
+
+/* ── Filter bar ──────────────────────────────────────────── */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0 8px 0; align-items: center; }
+.multi-select { position: relative; display: inline-block; min-width: 140px; }
+.multi-select-btn { font-family: var(--font-family); font-size: 13px; padding: 4px 24px 4px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-primary); color: var(--text-primary); cursor: pointer; width: 100%; text-align: left; position: relative; white-space: nowrap; }
+.multi-select-btn::after { content: '\25BE'; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--text-secondary); }
+.multi-select-dropdown { display: none; position: absolute; top: 100%; left: 0; min-width: 100%; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 100; margin-top: 2px; }
+.multi-select.open .multi-select-dropdown { display: block; }
+.multi-select-option { display: flex; align-items: center; gap: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+.multi-select-option:hover { background: var(--bg-secondary); }
+.multi-select-option input[type=checkbox] { margin: 0; cursor: pointer; }
+.clear-filters { font-size: 12px; color: var(--link-color); cursor: pointer; margin-left: 4px; }
+
+/* ── Criticality labels (colored square + text) ──────────── */
+.crit-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.crit-square { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.crit-square-mandatory { background: var(--color-mandatory); }
+.crit-square-potential { background: var(--color-potential); }
+.crit-square-optional { background: var(--color-optional); }
+
+/* ── Expandable rows ─────────────────────────────────────── */
+.expand-btn { background: none; border: none; cursor: pointer; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 11px; transition: transform 0.15s; padding: 0; vertical-align: middle; flex-shrink: 0; }
+.expand-btn.open { transform: rotate(90deg); }
+.issue-title-cell { display: flex; align-items: center; gap: 4px; }
+.detail-row td { padding: 0; border-bottom: 1px solid var(--border-light); white-space: normal; overflow: visible; text-overflow: clip; }
+.detail-content { display: flex; gap: 0; padding: 8px 8px 8px 32px; min-width: 0; }
+.file-list { flex: 0 0 50%; min-width: 0; overflow: hidden; }
+.file-list table { width: 100%; border-collapse: collapse; }
+.file-list th { font-size: calc(13px * 0.875); text-transform: uppercase; font-weight: 600; color: var(--text-secondary); padding: 6px 8px; border-bottom: 1px solid var(--border-color); text-align: left; height: 32px; }
+.file-list td { font-size: 13px; padding: 6px 8px; border-bottom: 1px solid var(--border-light); color: var(--text-primary); }
+.file-list .file-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 300px; display: block; }
+.file-list .position { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
+.explanation-panel { flex: 1; padding-left: 16px; min-width: 0; overflow-wrap: break-word; word-wrap: break-word; }
+.explanation-panel h4 { font-size: calc(13px * 0.875); text-transform: uppercase; font-weight: 600; color: var(--text-secondary); padding: 6px 0; border-bottom: 1px solid var(--border-color); height: 32px; margin: 0; }
+.explanation-panel p { font-size: 13px; padding: 8px 0; color: var(--text-primary); line-height: 1.6; white-space: normal; word-break: break-word; }
+
+/* ── Experimental badge ──────────────────────────────────── */
+.badge-experimental { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: #fef9c3; color: #854d0e; vertical-align: middle; margin-left: 8px; cursor: default; }
+
+/* ── Footer ──────────────────────────────────────────────── */
+.footer { text-align: center; margin-top: 24px; color: var(--text-muted); font-size: 13px; }
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .main { padding: 16px; }
+  .app-info-container { flex-direction: column; }
+  .domain-summary-container { flex-direction: column; }
+  .domain-summary-item { border-right: none; border-bottom: 1px solid var(--border-light); padding-bottom: 12px; }
+  .detail-content { flex-direction: column; }
+  .file-list { flex: none; width: 100%; }
+  .explanation-panel { padding-left: 0; padding-top: 8px; }
+}
+/* ── Tab navigation ──────────────────────────────────────── */
+.tab-nav { display: flex; gap: 0; border-bottom: 1px solid var(--border-color); margin-bottom: 28px; flex-wrap: wrap; }
+.tab-btn { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 18px; font-size: 13px; font-family: var(--font-family); color: var(--text-secondary); cursor: pointer; margin-bottom: -1px; white-space: nowrap; position: relative; }
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { color: var(--link-color); border-bottom-color: var(--link-color); font-weight: 600; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Tooltip on tab ──────────────────────────────────────── */
+.tab-btn[data-tooltip]::after { content: attr(data-tooltip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #24292f; color: #ffffff; font-size: 12px; font-weight: 400; padding: 6px 10px; border-radius: 4px; white-space: normal; width: max-content; max-width: 260px; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 100; }
+.tab-btn[data-tooltip]:hover::after { opacity: 1; }
+
+/* ── Fact content — prose column ─────────────────────────── */
+.fact-content { max-width: 860px; margin: 0 auto; line-height: 1.75; color: var(--text-primary); font-size: 14px; }
+.fact-content h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px 0; color: var(--text-primary); letter-spacing: -0.01em; }
+.fact-content h1 + p { margin-top: 6px; color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; }
+.fact-content h2 { font-size: 17px; font-weight: 700; margin: 36px 0 12px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); letter-spacing: -0.01em; }
+.fact-content h3 { font-size: 14px; font-weight: 700; margin: 24px 0 8px 0; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; color: var(--text-secondary); }
+.fact-content p { margin: 10px 0; color: var(--text-primary); }
+.fact-content ul, .fact-content ol { margin: 10px 0 10px 22px; }
+.fact-content li { margin: 5px 0; }
+.fact-content a { color: var(--link-color); }
+.fact-content a:hover { text-decoration: underline; }
+
+/* ── Fact tables ─────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+.fact-content table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color); }
+.fact-content thead { background: var(--bg-card); }
+.fact-content th { text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 14px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+.fact-content td { padding: 9px 14px; border-bottom: 1px solid var(--border-light); vertical-align: top; color: var(--text-primary); }
+.fact-content tr:last-child td { border-bottom: none; }
+.fact-content tbody tr:hover { background: #f6f8fa; }
+
+/* ── Fact code ───────────────────────────────────────────── */
+.fact-content code { font-family: var(--font-mono); font-size: 12px; background: #f0f1f3; padding: 2px 6px; border-radius: 4px; color: #c7254e; }
+.fact-content pre { background: #f6f8fa; border: 1px solid var(--border-light); border-radius: 6px; padding: 14px 16px; overflow-x: auto; margin: 14px 0; }
+.fact-content pre code { background: none; color: var(--text-primary); padding: 0; border-radius: 0; }
+.fact-content hr { border: none; border-top: 1px solid var(--border-light); margin: 28px 0; }
+.fact-content strong { font-weight: 600; }
+.fact-content em { font-style: italic; }
+.fact-content blockquote { border-left: 3px solid var(--border-color); margin: 12px 0; padding: 4px 16px; color: var(--text-secondary); }
+.fact-unavailable { padding: 32px 0; }
+.fact-unavailable h3 { font-size: 16px; font-weight: 600; color: var(--text-primary); text-transform: none; letter-spacing: 0; margin: 0 0 12px 0; }
+.fact-unavailable p { margin: 0 0 8px 0; color: var(--text-secondary); }
+.fact-unavailable ol, .fact-unavailable ul { margin: 0 0 0 22px; color: var(--text-primary); }
+.fact-unavailable li { margin: 6px 0; }
+
+/* ── Mermaid diagram card ─────────────────────────────────── */
+.mermaid { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 8px; padding: 24px 16px; margin: 20px 0; overflow-x: auto; text-align: center; cursor: pointer; position: relative; }
+.mermaid:hover { border-color: var(--border-color); }
+.mermaid svg { max-width: 100%; height: auto !important; display: inline-block; }
+.mermaid-zoom-hint { position: absolute; top: 8px; right: 10px; font-size: 11px; color: var(--text-muted); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+.mermaid:hover .mermaid-zoom-hint { opacity: 1; }
+
+/* ── Diagram lightbox ────────────────────────────────────── */
+.diagram-lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.7); backdrop-filter: blur(2px); align-items: center; justify-content: center; cursor: zoom-out; padding: 48px 32px; }
+.diagram-lightbox.open { display: flex; }
+.diagram-lightbox-inner { background: #ffffff; border-radius: 10px; padding: 32px; width: 88vw; max-height: 88vh; overflow: hidden; cursor: default; box-shadow: 0 24px 64px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; }
+.diagram-lightbox-inner svg { width: 100% !important; height: auto !important; max-height: 76vh; display: block; }
+.diagram-lightbox-close { position: fixed; top: 20px; right: 24px; background: #ffffff; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 1001; }
+.diagram-lightbox-close:hover { background: var(--bg-card); }
+.diagram-lightbox-hint { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.55); color: #ffffff; font-size: 12px; padding: 6px 14px; border-radius: 20px; pointer-events: none; white-space: nowrap; z-index: 1001; }
+</style>
+<script>
+window.__mermaidPending = [];
+window.__mermaidReady = false;
+window.__renderMermaidIn = function(container) {
+  if (container) { window.__mermaidPending.push(container); }
+};
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: false, theme: 'default', flowchart: { useMaxWidth: true }, sequence: { useMaxWidth: true } });
+
+window.__renderMermaidIn = function(container) {
+  var nodes = container ? container.querySelectorAll('.mermaid:not([data-processed])') : [];
+  if (nodes.length > 0) {
+    mermaid.run({ nodes: Array.from(nodes) }).then(function() {
+      nodes.forEach(function(node) {
+        if (!node.querySelector('.mermaid-zoom-hint')) {
+          var hint = document.createElement('span');
+          hint.className = 'mermaid-zoom-hint';
+          hint.textContent = 'Click to expand';
+          node.appendChild(hint);
+        }
+      });
+    });
+  }
+};
+
+var drained = new Set();
+(window.__mermaidPending || []).forEach(function(c) {
+  if (!drained.has(c)) { drained.add(c); window.__renderMermaidIn(c); }
+});
+window.__mermaidPending = [];
+window.__mermaidReady = true;
+
+function renderActivePanels() {
+  document.querySelectorAll('.tab-panel.active').forEach(function(p) {
+    if (!drained.has(p)) { drained.add(p); window.__renderMermaidIn(p); }
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', renderActivePanels);
+} else {
+  renderActivePanels();
+}
+</script>
+</head><body>
+<div id="diagram-lightbox" class="diagram-lightbox" role="dialog" aria-modal="true">
+  <button class="diagram-lightbox-close" id="diagram-lightbox-close" aria-label="Close">&#x2715;</button>
+  <div class="diagram-lightbox-hint">Scroll to zoom &nbsp;&middot;&nbsp; Drag to pan &nbsp;&middot;&nbsp; Double-click to reset</div>
+  <div class="diagram-lightbox-inner" id="diagram-lightbox-inner"></div>
+</div>
+<div class="main">
+<h1>Caldova.Hosting.Tests</h1>
+<div class="report-card">
+  <h2>Component Information</h2>
+  <div class="report-card-body">
+    <div class="app-info-container">
+      <div class="app-info-column">
+        <div class="app-info-row"><span class="app-info-label">Component Name</span><span class="app-info-value">Caldova.Hosting.Tests</span></div>
+        <div class="app-info-row"><span class="app-info-label">Effort</span><span class="app-info-value" id="effort-display">S (total story points: 12)</span></div>
+      </div>
+      <div class="app-info-column">
+        <div class="app-info-row"><span class="app-info-label">Build Tools</span><span class="app-info-value">MSBuild</span></div>
+        <div class="app-info-row"><span class="app-info-label">Frameworks</span><span class="app-info-value">net10.0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="tab-issues" data-tooltip="Issues detected in the source code">Issues</button>
+  <button class="tab-btn" data-tab="tab-arch" data-tooltip="How the app&#x27;s layers connect — from UI to data.">Architecture</button>
+  <button class="tab-btn" data-tab="tab-api" data-tooltip="Endpoints exposed by this app and how services communicate.">API Contracts</button>
+  <button class="tab-btn" data-tab="tab-config" data-tooltip="Environment settings, runtime profiles, and deployment manifests.">Configuration</button>
+  <button class="tab-btn" data-tab="tab-workflows" data-tooltip="Domain entities and the core flows users move through.">Business Workflows</button>
+  <button class="tab-btn" data-tab="tab-deps" data-tooltip="Libraries and frameworks this app depends on, grouped by category.">Dependencies</button>
+  <button class="tab-btn" data-tab="tab-data" data-tooltip="Database schema, entity relationships, and persistence behavior.">Data Model</button>
+</nav>
+<div id="tab-issues" class="tab-panel active">
+<div class="target-select-container">
+  <label for="target-select">Target Compute Service:</label>
+  <select id="target-select" onchange="onTargetChange(this.value)">
+    <option value="AppService.Windows">Azure App Service</option>
+    <option value="AppService.Linux">Azure Kubernetes Service</option>
+    <option value="AKS.Linux">Azure Container Apps</option>
+    <option value="AKS.Windows">Azure App Service Container</option>
+    <option value="ACA">Azure App Service Managed Instance</option>
+  </select>
+</div>
+<div class="report-card">
+  <h2>Issue Summary</h2>
+  <div class="report-card-body">
+    <div class="domain-summary-container" id="donut-container">
+      <div class="domain-summary-item">
+<svg viewBox="0 0 100 100" width="100" height="100" style="display:block;margin:0 auto;transform:rotate(-90deg);">
+  <circle cx="50" cy="50" r="35" fill="none" stroke="var(--color-potential)" stroke-width="15" stroke-dasharray="130.45 219.91" stroke-dashoffset="-0.00"/>
+  <circle cx="50" cy="50" r="35" fill="none" stroke="var(--color-optional)" stroke-width="15" stroke-dasharray="86.46 219.91" stroke-dashoffset="-131.95"/>
+</svg>
+
+        <h3>Cloud Readiness</h3>
+        <div class="count">5 issues</div>
+      </div>
+      <div class="domain-summary-item">
+<svg viewBox="0 0 100 100" width="100" height="100" style="display:block;margin:0 auto;transform:rotate(-90deg);">
+  <circle cx="50" cy="50" r="35" fill="none" stroke="var(--color-mandatory)" stroke-width="15" stroke-dasharray="219.91 219.91" stroke-dashoffset="-0.00"/>
+</svg>
+
+        <h3>Security</h3>
+        <div class="count">1 issue</div>
+      </div>
+    </div>
+    <div class="criticality-legend">
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--color-mandatory)"></span>Mandatory</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--color-potential)"></span>Potential</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--color-optional)"></span>Optional</div>
+    </div>
+  </div>
+</div>
+<div class="filter-bar" id="filter-bar">
+  <div class="multi-select" id="domain-ms">
+    <button class="multi-select-btn" onclick="toggleMultiSelect('domain-ms')">Domain</button>
+    <div class="multi-select-dropdown">
+      <label class="multi-select-option"><input type="checkbox" value="cloud-readiness" onchange="onMultiSelectChange('domain-ms','Domain')"/> Cloud Readiness</label>
+      <label class="multi-select-option"><input type="checkbox" value="security" onchange="onMultiSelectChange('domain-ms','Domain')"/> Security</label>
+    </div>
+  </div>
+  <div class="multi-select" id="criticality-ms">
+    <button class="multi-select-btn" onclick="toggleMultiSelect('criticality-ms')">Criticality</button>
+    <div class="multi-select-dropdown">
+      <label class="multi-select-option"><input type="checkbox" value="mandatory" onchange="onMultiSelectChange('criticality-ms','Criticality')"/> Mandatory</label>
+      <label class="multi-select-option"><input type="checkbox" value="potential" onchange="onMultiSelectChange('criticality-ms','Criticality')"/> Potential</label>
+      <label class="multi-select-option"><input type="checkbox" value="optional" onchange="onMultiSelectChange('criticality-ms','Criticality')"/> Optional</label>
+    </div>
+  </div>
+  <a class="clear-filters" href="javascript:void(0)" onclick="clearAllFilters()">Clear all</a>
+</div>
+<div class="issue-section" data-domain="cloud-readiness">
+  <h2>Cloud Readiness</h2>
+  <table class="issue-table">
+    <colgroup><col class="col-issue"/><col class="col-criticality"/><col class="col-storypoint"/></colgroup>
+    <thead><tr><th>Issue Category</th><th>Criticality</th><th>Story Point</th></tr></thead>
+    <tbody>
+    <tr class="issue-row" data-criticality="potential" data-targets='{&quot;AppService.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AppService.Linux&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AKS.Linux&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AKS.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;ACA&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AppServiceContainer.Linux&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AppServiceContainer.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AppServiceManagedInstance.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;}}' data-default-effort="3" data-default-severity="potential" data-rule="Local.0003" onclick="toggleRow('row-cloudreadiness-0', this)" style="cursor:pointer;">
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-cloudreadiness-0">&#x276F;</button> Local or network IO operations detected</div></td>
+      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-potential"></span>Potential</span></td>
+      <td class="sp-cell">3</td>
+    </tr>
+    <tr class="detail-row" id="row-cloudreadiness-0" style="display:none;">
+      <td colspan="3">
+        <div class="detail-content">
+          <div class="file-list">
+            <table><colgroup><col style="width:70%"/><col style="width:30%"/></colgroup>
+            <thead><tr><th>File</th><th>Position</th></tr></thead><tbody>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 72</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 74</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 198</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 105</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 105</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 352</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 440</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 381</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 433</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 439</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 383</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 70</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 353</span></td></tr>
+            </tbody></table>
+          </div>
+          <div class="explanation-panel">
+            <h4>Explanation</h4>
+            <div><p>Your application has local or network IO operations.</p><p>If you are targeting Managed Instance on Azure App Service, move persistent I/O to storage mounts (Azure Files/UNC). Keep local writes to temp only; connect to external dependencies via private endpoints/VNet to reduce latency.</p><p>IO operations outside of the application folder might not be available on Azure App Service. Review and ensure IO APIs are attempting to access paths that will be available when your app is running on App Service sandbox. If you choose the containerized hosting option, your scenario still might be broken or have scalability issues.</p><p>Possible solutions:<br/>    1. Files that the application needs can be deployed with the application or put in Azure Storage. You can use Azure Storage File Shares as a drop-in replacement for on-premises file share.<br/>    2. Other services that the application depends on might need to be migrated to Azure, this way you will get the benefit of lower latency in the cloud.<br/>    3. If your application needs to depend on services that run on-premise, you can connect your Azure and local networks with ExpressRoute, Hybrid Connections, or VPN solutions.</p></div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr class="issue-row" data-criticality="potential" data-targets='{&quot;AppService.Windows&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;potential&quot;},&quot;AppService.Linux&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;potential&quot;},&quot;AKS.Linux&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;potential&quot;},&quot;AKS.Windows&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;potential&quot;},&quot;ACA&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;potential&quot;},&quot;AppServiceContainer.Linux&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;potential&quot;},&quot;AppServiceContainer.Windows&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;potential&quot;},&quot;AppServiceManagedInstance.Windows&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;potential&quot;}}' data-default-effort="1" data-default-severity="potential" data-rule="Local.0006" onclick="toggleRow('row-cloudreadiness-1', this)" style="cursor:pointer;">
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-cloudreadiness-1">&#x276F;</button> Hardcoded URLs detected</div></td>
+      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-potential"></span>Potential</span></td>
+      <td class="sp-cell">1</td>
+    </tr>
+    <tr class="detail-row" id="row-cloudreadiness-1" style="display:none;">
+      <td colspan="3">
+        <div class="detail-content">
+          <div class="file-list">
+            <table><colgroup><col style="width:70%"/><col style="width:30%"/></colgroup>
+            <thead><tr><th>File</th><th>Position</th></tr></thead><tbody>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 408</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 408</span></td></tr>
+            <tr><td><span class="file-path" title="BrandingTests.cs">BrandingTests.cs</span></td><td><span class="position">Line 49</span></td></tr>
+            </tbody></table>
+          </div>
+          <div class="explanation-panel">
+            <h4>Explanation</h4>
+            <div><p>Your application has hardcoded URLs that might correspond to services that are not accessible on Azure.</p><p>Review and ensure that the application is attempting to access URLs that would be available from Azure. You might need to migrate those services to Azure too, this way you will get the benefit of lower latency in the cloud.</p><p>If your application needs to depend on services that run on-premises, you can connect your Azure and local networks with ExpressRoute, Hybrid Connections, or VPN solutions.</p></div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr class="issue-row" data-criticality="potential" data-targets='{&quot;AppService.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AppService.Linux&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AKS.Linux&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AKS.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;ACA&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AppServiceContainer.Linux&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AppServiceContainer.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;},&quot;AppServiceManagedInstance.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;potential&quot;}}' data-default-effort="3" data-default-severity="potential" data-rule="HTTP.0001" onclick="toggleRow('row-cloudreadiness-2', this)" style="cursor:pointer;">
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-cloudreadiness-2">&#x276F;</button> Access to external resources via HTTP is detected</div></td>
+      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-potential"></span>Potential</span></td>
+      <td class="sp-cell">3</td>
+    </tr>
+    <tr class="detail-row" id="row-cloudreadiness-2" style="display:none;">
+      <td colspan="3">
+        <div class="detail-content">
+          <div class="file-list">
+            <table><colgroup><col style="width:70%"/><col style="width:30%"/></colgroup>
+            <thead><tr><th>File</th><th>Position</th></tr></thead><tbody>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 323</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 405</span></td></tr>
+            </tbody></table>
+          </div>
+          <div class="explanation-panel">
+            <h4>Explanation</h4>
+            <div><p>Your application is trying to reach external resources via HTTP protocol.</p><p>For Managed Instance on App Service, secure connectivity to internal/on-prem HTTP services is managed via plan-level VNet integration and private endpoints. Keep inbound traffic restricted to 80/443; capture any required HTTP config in install scripts. Use Bastion JIT RDP only for diagnostics—persist all changes via install scripts. Outbound traffic does not impose similar restrictions.</p><p>While if targeting other Azure compute services, ensure the resources it is trying to reach are accessible from the Azure environment. If those HTTP requests are sent to internal services or services hosted on-prem, you probably will need to migrate those services to Azure as well.</p><p>Also, keep in mind that Azure App Service supports port 80 for HTTP and port 443 for HTTPS traffic. If you are using any other ports, you need to update them before moving to Azure.</p></div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr class="issue-row" data-criticality="optional" data-targets='{&quot;AppService.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;optional&quot;},&quot;AppService.Linux&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;optional&quot;},&quot;AKS.Linux&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;optional&quot;},&quot;AKS.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;optional&quot;},&quot;ACA&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;optional&quot;},&quot;AppServiceContainer.Linux&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;optional&quot;},&quot;AppServiceContainer.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;optional&quot;},&quot;AppServiceManagedInstance.Windows&quot;:{&quot;effort&quot;:3,&quot;severity&quot;:&quot;mandatory&quot;}}' data-default-effort="3" data-default-severity="optional" data-rule="Security.0003" onclick="toggleRow('row-cloudreadiness-3', this)" style="cursor:pointer;">
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-cloudreadiness-3">&#x276F;</button> Hardcoded sensitive data detected</div></td>
+      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-optional"></span>Optional</span></td>
+      <td class="sp-cell">3</td>
+    </tr>
+    <tr class="detail-row" id="row-cloudreadiness-3" style="display:none;">
+      <td colspan="3">
+        <div class="detail-content">
+          <div class="file-list">
+            <table><colgroup><col style="width:70%"/><col style="width:30%"/></colgroup>
+            <thead><tr><th>File</th><th>Position</th></tr></thead><tbody>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 424</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 333</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 191</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 222</span></td></tr>
+            </tbody></table>
+          </div>
+          <div class="explanation-panel">
+            <h4>Explanation</h4>
+            <div><p>Hardcoded sensitive data detected.</p><p>If you are targeting Managed Instance on Azure App Service, externalize secrets to Key Vault/App Configuration; use managed identity instead of passwords or embedded connection strings.</p><p>While if targeting other Azure compute services:</p><p>Avoid placing sensitive data such as passwords, ids, tokens etc., directly in config files and code since it compromises the security of your application.</p><p>Use Azure App Configuration or Azure KeyVault to store secrets.</p></div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr class="issue-row" data-criticality="optional" data-targets='{&quot;AppService.Windows&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;optional&quot;},&quot;AppService.Linux&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;optional&quot;},&quot;AKS.Linux&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;optional&quot;},&quot;AKS.Windows&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;optional&quot;},&quot;ACA&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;optional&quot;},&quot;AppServiceContainer.Linux&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;optional&quot;},&quot;AppServiceContainer.Windows&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;optional&quot;},&quot;AppServiceManagedInstance.Windows&quot;:{&quot;effort&quot;:1,&quot;severity&quot;:&quot;optional&quot;}}' data-default-effort="1" data-default-severity="optional" data-rule="Perf.0001" onclick="toggleRow('row-cloudreadiness-4', this)" style="cursor:pointer;">
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-cloudreadiness-4">&#x276F;</button> Synchronous API usage detected</div></td>
+      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-optional"></span>Optional</span></td>
+      <td class="sp-cell">1</td>
+    </tr>
+    <tr class="detail-row" id="row-cloudreadiness-4" style="display:none;">
+      <td colspan="3">
+        <div class="detail-content">
+          <div class="file-list">
+            <table><colgroup><col style="width:70%"/><col style="width:30%"/></colgroup>
+            <thead><tr><th>File</th><th>Position</th></tr></thead><tbody>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 381</span></td></tr>
+            <tr><td><span class="file-path" title="HostingPostMigrationIT.cs">HostingPostMigrationIT.cs</span></td><td><span class="position">Line 433</span></td></tr>
+            </tbody></table>
+          </div>
+          <div class="explanation-panel">
+            <h4>Explanation</h4>
+            <div><p>Synchronous API usage detected.</p><p>Using synchronous APIs can lead to more performance issues in Azure compared to on-premises environments due to different latency profiles. Consider adopting asynchronous code patterns.</p><p>In heavily loaded systems, especially where the I/O is substantial, using asynchronous patterns can improve overall throughput and performance. Asynchronous APIs enable a small pool of threads to manage thousands of concurrent requests without waiting on blocking calls. Instead of waiting for a long-running synchronous task to finish, the thread can handle another request. Conversely, numerous synchronous blocking calls can cause thread pool starvation and degrade response times.</p><p>Refer to the links below to learn more about asynchronous programming.</p></div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+<div class="issue-section" data-domain="security">
+  <h2>Security <span class="badge-experimental" title="These issues were generated by AI and may contain inaccuracies or incomplete information. Please review carefully.">Experimental</span></h2>
+  <table class="issue-table">
+    <colgroup><col class="col-issue"/><col class="col-criticality"/><col class="col-storypoint"/></colgroup>
+    <thead><tr><th>Issue Category</th><th>Criticality</th><th>Story Point</th></tr></thead>
+    <tbody>
+    <tr class="issue-row" data-criticality="mandatory" onclick="toggleRow('row-security-0', this)" style="cursor:pointer;">
+      <td style="white-space:normal;"><div class="issue-title-cell"><button class="expand-btn" id="btn-row-security-0">&#x276F;</button> CVE-2026-133289: Microsoft Security Advisory CVE-2026-133289 - ASP.NET Core Denial of Service Vulnerability</div></td>
+      <td class="crit-cell"><span class="crit-label"><span class="crit-square crit-square-mandatory"></span>Mandatory</span></td>
+      <td class="sp-cell">1</td>
+    </tr>
+    <tr class="detail-row" id="row-security-0" style="display:none;">
+      <td colspan="3">
+        <div class="detail-content">
+          <div class="file-list">
+            <table><thead><tr><th>File</th></tr></thead><tbody>
+            </tbody></table>
+          </div>
+          <div class="explanation-panel">
+            <h4>Explanation</h4>
+            <div><p><a href="https://github.com/advisories/GHSA-fq9x-gv3c-8fxr" target="_blank" rel="noopener noreferrer">CVE-2026-133289</a>: Microsoft Security Advisory CVE-2026-133289 - ASP.NET Core Denial of Service Vulnerability</p><p>Severity: HIGH</p><p>Microsoft is releasing this security advisory to provide information about a vulnerability in ASP.NET Core. This advisory provides guidance on updating affected applications and components.</p><p>Affected dependencies:<br/>  - Microsoft.Extensions.Identity.Core:10.0.0 (transitive; no declaration location is recorded for transitive NuGet packages; vulnerable range: &gt;= 10.0.0, &lt;= 10.0.15)</p><p>Recommended fix: upgrade affected package(s) to the patched version(s) 10.0.16.</p></div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</div><!-- #tab-issues -->
+<div id="tab-arch" class="tab-panel">
+  <div class="fact-content"><h1 id="architecture-diagram">Architecture Diagram</h1>
+<p>This fact set assesses the .NET 10 hosting test workspace and its referenced Caldova Asset Manager web application. The evidence is primarily integration-test code plus the referenced application project.</p>
+<h2 id="application-architecture">Application Architecture</h2>
+<div class="mermaid">
+flowchart TD
+    subgraph Client["Client and Test Layer"]
+        Browser["HTTP Test Client"]
+        TestCases["xUnit Hosting Tests"]
+    end
+    subgraph Web["ASP.NET Core Web Application"]
+        MVC["MVC and API Controllers"]
+        Identity["ASP.NET Core Identity"]
+        SignalR["Announcement SignalR Hub"]
+        Session["Session and Antiforgery"]
+    end
+    subgraph Data["Data and Cache Layer"]
+        EF["Entity Framework Core"]
+        SQL[("SQL Server")]
+        InMemory[("EF InMemory for Tests")]
+        Cache[("Distributed Memory Cache")]
+    end
+    subgraph External["External Integrations"]
+        Providers["Optional OAuth Providers"]
+        DataProtection["Data Protection Key Store"]
+        AzureML["Recommendation Service"]
+    end
+
+    Browser -->|"HTTPS requests"| MVC
+    TestCases -->|"WebApplicationFactory"| MVC
+    MVC --> Identity
+    MVC --> Session
+    MVC --> EF
+    EF -->|"production SQL"| SQL
+    EF -->|"isolated test data"| InMemory
+    Identity -->|"cookie authentication"| Browser
+    MVC -->|"session state"| Cache
+    MVC --> SignalR
+    Identity -->|"external login options"| Providers
+    MVC -->|"persist and load keys"| DataProtection
+    MVC -->|"recommendations"| AzureML
+</div>
+<h3 id="technology-stack-summary">Technology Stack Summary</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Layer</th><th>Technology</th><th>Version</th><th>Purpose</th>
+</tr></thead><tbody>
+<tr><td>Test</td><td>.NET</td><td>10.0</td><td>Hosting integration test runtime</td></tr>
+<tr><td>Test framework</td><td>xUnit</td><td>2.9.3</td><td>Test cases and theories</td></tr>
+<tr><td>Test host</td><td>ASP.NET Core Mvc.Testing</td><td>10.0.0</td><td>In-process web application factory</td></tr>
+<tr><td>Web</td><td>ASP.NET Core</td><td>10.0.13</td><td>MVC, API, authentication, and hosting</td></tr>
+<tr><td>Data access</td><td>Entity Framework Core</td><td>10.0.0</td><td>SQL Server and in-memory test persistence</td></tr>
+<tr><td>Identity</td><td>ASP.NET Core Identity EntityFrameworkCore</td><td>10.0.0</td><td>Accounts, roles, password and cookie authentication</td></tr>
+<tr><td>Real-time</td><td>ASP.NET Core SignalR</td><td>10.0</td><td>WebSocket negotiation and announcements</td></tr>
+<tr><td>JSON</td><td>Newtonsoft.Json</td><td>13.0.3</td><td>Legacy JSON serialization support</td></tr>
+</tbody></table></div>
+<h3 id="data-storage-external-services">Data Storage & External Services</h3>
+<p>Production persistence uses SQL Server through Entity Framework Core. Hosting tests replace the DbContext with a unique EF InMemory database and may install a SQL connection interceptor to verify that no real SQL server is contacted. Session state is held in distributed memory, while Data Protection keys are persisted to a configured absolute key directory or Azure App Service HOME. Optional Facebook, Google, Microsoft, and Twitter authentication providers and an HTTP recommendation integration are external dependencies.</p>
+<h3 id="key-architectural-decisions">Key Architectural Decisions</h3>
+<ul>
+<li><code>WebApplicationFactory<Program></code> provides isolated integration-test hosts rather than a separate deployed test service.</li>
+<li>Production and development hosts share the same application entry point, while test configuration swaps persistence, Data Protection, environment, and forwarded-host behavior.</li>
+<li>The application combines MVC views, a small REST API, ASP.NET Identity, SignalR, and EF Core in a monolithic web project.</li>
+</ul>
+<h2 id="component-relationships">Component Relationships</h2>
+<div class="mermaid">
+flowchart LR
+    subgraph Presentation["Presentation"]
+        Controllers["MVC Controllers"]
+        Admin["Admin Controllers"]
+        Api["API Controllers"]
+        Hub["AnnouncementHub"]
+    end
+    subgraph Business["Business Logic"]
+        Cart["ShoppingCart"]
+        Queries["IOrdersQuery and IRaincheckQuery"]
+        Search["Product Search"]
+        Shipping["Shipping Tax Calculator"]
+        Recommendations["Recommendation Engine"]
+    end
+    subgraph DataAccess["Data Access"]
+        Context["CaldovaAssetManagerContext"]
+        IdentityStores["Legacy Identity Stores"]
+        EFModels["EF Core Entities"]
+    end
+    subgraph Infrastructure["Infrastructure and Cross-cutting"]
+        Auth["Identity and Authorization"]
+        Session["Session and Antiforgery"]
+        DataProtection["Data Protection"]
+        Telemetry["Telemetry Provider"]
+        TestHost["HostingTestFactory"]
+    end
+
+    Controllers -->|"delegates business operations"| Cart
+    Controllers -->|"queries"| Queries
+    Admin -->|"manages products and orders"| Context
+    Api -->|"queries and updates"| Context
+    Api --> Queries
+    Cart -->|"calculates totals"| Shipping
+    Controllers -->|"searches products"| Search
+    Controllers -->|"returns recommendations"| Recommendations
+    Queries --> Context
+    Cart --> Context
+    Context --> EFModels
+    IdentityStores --> Context
+    Auth -.->|"protects"| Controllers
+    Auth -.->|"protects"| Admin
+    Session -.->|"wraps"| Presentation
+    DataProtection -.->|"protects cookies and tokens"| Auth
+    Telemetry -.->|"observes"| Cart
+    TestHost -.->|"injects test services"| DataAccess
+    TestHost -.->|"creates isolated host"| Presentation
+</div>
+<h3 id="component-inventory">Component Inventory</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Component</th><th>Layer</th><th>Type</th><th>Responsibility</th>
+</tr></thead><tbody>
+<tr><td>MVC and API Controllers</td><td>Presentation</td><td>ASP.NET Core controllers</td><td>HTTP entry points for store, account, admin, cart, checkout, and APIs</td></tr>
+<tr><td>AnnouncementHub</td><td>Presentation</td><td>SignalR hub</td><td>Negotiation and announcement channel</td></tr>
+<tr><td>ShoppingCart</td><td>Business</td><td>Domain service/helper</td><td>Cart membership and item mutations</td></tr>
+<tr><td>IOrdersQuery / IRaincheckQuery</td><td>Business</td><td>Query services</td><td>Filtered order and raincheck queries</td></tr>
+<tr><td>CaldovaAssetManagerContext</td><td>Data Access</td><td>EF Core DbContext</td><td>Identity and commercial entity persistence</td></tr>
+<tr><td>Legacy Identity Stores</td><td>Infrastructure</td><td>ASP.NET Identity stores</td><td>Preserve legacy identity table compatibility</td></tr>
+<tr><td>HostingFactory</td><td>Test</td><td>WebApplicationFactory</td><td>Creates isolated Production or Development hosts</td></tr>
+<tr><td>SqlConnectionGuard</td><td>Test</td><td>EF interceptor</td><td>Proves SQL is not contacted for test operations</td></tr>
+</tbody></table></div></div>
+</div>
+<div id="tab-api" class="tab-panel">
+  <div class="fact-content"><h1 id="api-service-communication-contracts">API & Service Communication Contracts</h1>
+<p>The assessed monolithic web application exposes MVC pages, a small REST API, SignalR negotiation, and a health endpoint. Communication is synchronous HTTP for controllers and APIs, with SignalR for real-time sessions.</p>
+<h2 id="service-catalog">Service Catalog</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th><th>Port</th><th>Category</th><th>Purpose</th>
+</tr></thead><tbody>
+<tr><td>Caldova web application</td><td>Configured HTTPS endpoint; tests use 443</td><td>API and web layer</td><td>Store, account, admin, cart, checkout, REST API, health, and SignalR</td></tr>
+</tbody></table></div>
+<p>The test workspace is not independently deployed; it is an integration-test host over the referenced web project.</p>
+<h2 id="api-endpoints-inventory">API Endpoints Inventory</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th><th>Method</th><th>Path</th><th>Request Type</th><th>Response Type</th>
+</tr></thead><tbody>
+<tr><td>Products API</td><td>GET</td><td>/api/products?sale=false</td><td>Optional query boolean</td><td>Product collection</td></tr>
+<tr><td>Products API</td><td>GET</td><td>/api/products/{id}</td><td>Path integer</td><td>Product or 404</td></tr>
+<tr><td>Raincheck API</td><td>GET</td><td>/api/raincheck</td><td>None</td><td>Raincheck collection</td></tr>
+<tr><td>Raincheck API</td><td>GET</td><td>/api/raincheck/{id}</td><td>Path integer</td><td>Raincheck or 404</td></tr>
+<tr><td>Raincheck API</td><td>POST</td><td>/api/raincheck</td><td>Raincheck body</td><td>Created raincheck ID</td></tr>
+<tr><td>Health</td><td>GET</td><td>/health</td><td>None</td><td>JSON status object</td></tr>
+<tr><td>SignalR</td><td>POST</td><td>/signalr/negotiate?negotiateVersion=1</td><td>Query integer</td><td>Negotiation response or error</td></tr>
+<tr><td>Account</td><td>GET/POST</td><td>/Account/Login</td><td>Form and antiforgery token</td><td>Page or redirect</td></tr>
+<tr><td>Store</td><td>GET</td><td>/Store</td><td>None</td><td>Store page</td></tr>
+<tr><td>Shopping Cart</td><td>GET</td><td>/ShoppingCart</td><td>None</td><td>Cart page and session cookie</td></tr>
+<tr><td>Orders</td><td>GET</td><td>/Orders</td><td>Authenticated cookie</td><td>Order history</td></tr>
+<tr><td>Admin</td><td>GET</td><td>/Admin/Orders</td><td>Admin role and return URL</td><td>Page or login redirect</td></tr>
+<tr><td>Checkout</td><td>GET/POST</td><td>/Checkout</td><td>Checkout form</td><td>Order creation flow</td></tr>
+<tr><td>Static assets</td><td>GET</td><td>/Images/caldova-logo.svg; /favicon.svg; /favicon.ico</td><td>None</td><td>SVG or redirect</td></tr>
+</tbody></table></div>
+<h2 id="management-observability-endpoints">Management & Observability Endpoints</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th><th>Endpoint</th><th>Custom Metrics</th>
+</tr></thead><tbody>
+<tr><td>Caldova web application</td><td>/health</td><td>None in endpoint; JSON status running</td></tr>
+<tr><td>Caldova web application</td><td>/signalr/negotiate</td><td>None</td></tr>
+<tr><td>Caldova web application</td><td>/favicon.svg and /favicon.ico</td><td>None</td></tr>
+<tr><td>Telemetry provider</td><td>No dedicated metrics endpoint</td><td>Custom cart and trace events</td></tr>
+</tbody></table></div>
+<h2 id="dtos-contracts">DTOs & Contracts</h2>
+<p>REST contracts use <code>Product</code> and <code>Raincheck</code> domain entities directly; no separate gateway DTO or aggregate response contract is present. MVC view models include <code>ShoppingCartViewModel</code>, <code>OrdersModel</code>, <code>OrderDetailsViewModel</code>, <code>ProductViewModel</code>, <code>EditProductViewModel</code>, and account/manage models. These are service-level presentation contracts rather than gateway-level compositions. None is marked as an immutable record. MVC JSON uses null property-naming preservation and ignores object-reference cycles; SignalR uses the default JSON protocol with property naming preserved.</p>
+<p>No OpenAPI document or protobuf or GraphQL schema was identified.</p>
+<h2 id="communication-patterns">Communication Patterns</h2>
+<p>Communication is primarily synchronous method calls and HTTP/REST within one deployed application. EF Core performs synchronous or asynchronous database access. The HTTP client wrapper has a 30-second timeout, but no circuit breaker or retry policy is identified. No service discovery, API gateway, or load-balancing layer is present.</p>
+<p>The API is not a multi-service gateway, so no downstream composition is implemented. Authentication is cookie-based through ASP.NET Identity; <code>/health</code> is anonymous, while Account, Checkout, Orders, Manage, and Admin areas use authorization attributes. Production redirects HTTP to HTTPS and adds HSTS. Development allows request-based cookie security.</p>
+<h2 id="service-technology-matrix">Service Technology Matrix</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th><th>Web</th><th>Data Access</th><th>Discovery</th><th>Gateway</th><th>Actuator</th><th>Cache</th><th>Metrics</th>
+</tr></thead><tbody>
+<tr><td>Caldova web application</td><td>MVC and REST</td><td>EF Core SQL Server</td><td>None</td><td>None</td><td>Custom health</td><td>Distributed memory</td><td>Custom telemetry only</td></tr>
+</tbody></table></div>
+<h2 id="service-communication-sequence">Service Communication Sequence</h2>
+<div class="mermaid">
+sequenceDiagram
+    participant Client
+    participant Web as "Caldova Web"
+    participant Auth as "Identity"
+    participant Cart as "Shopping Cart"
+    participant Db as "Database"
+
+    Client->>Web: GET /ShoppingCart
+    Web->>Auth: Resolve session and identity
+    Auth-->>Web: Anonymous or authenticated principal
+    Web->>Cart: Load cart items
+    Cart->>Db: Query CartItems and Products
+    Db-->>Cart: Cart and product records
+    Cart-->>Web: Cart view model
+    Web-->>Client: 200 Shopping Cart page
+
+    Client->>Web: POST /Account/Login
+    Web->>Auth: Validate credentials
+    alt Valid credentials
+        Auth->>Db: Load Identity user
+        Db-->>Auth: User record
+        Auth-->>Web: Identity cookie
+        Web-->>Client: Redirect /Orders
+    else Invalid credentials
+        Auth-->>Web: Login failure
+        Web-->>Client: 200 login page with error
+    end
+
+    Client->>Web: GET /api/products
+    Web->>Db: Query Products
+    alt Database Available
+        Db-->>Web: Products
+        Web-->>Client: 200 Product collection
+    else Database Failure
+        Web-->>Client: 500 problem JSON
+    end
+</div></div>
+</div>
+<div id="tab-config" class="tab-panel">
+  <div class="fact-content"><h1 id="configuration-externalized-settings-inventory">Configuration & Externalized Settings Inventory</h1>
+<p>The assessed workspace uses .NET 10 project configuration, JSON fixtures, ASP.NET Core environment settings, Data Protection settings, and externally supplied SQL and authentication values.</p>
+<h2 id="configuration-sources">Configuration Sources</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Source</th><th>Type</th><th>Path/Location</th><th>Notes</th>
+</tr></thead><tbody>
+<tr><td>Test project</td><td>MSBuild project</td><td>Caldova.Hosting.Tests.csproj</td><td>Target framework, package references, project reference</td></tr>
+<tr><td>Application project</td><td>MSBuild project</td><td>IaaS2PaaSWeb/Caldova-Asset-Manager.Website/Caldova-Asset-Manager.csproj</td><td>Runtime and application packages</td></tr>
+<tr><td>Application settings</td><td>JSON</td><td>IaaS2PaaSWeb/Caldova-Asset-Manager.Website/appsettings.json</td><td>Base logging and empty connection settings</td></tr>
+<tr><td>Hosting fixture</td><td>JSON</td><td>test-cases/testdata/configuration/hosting.json</td><td>Test origin, host, HTTPS, SQL, and provider flags</td></tr>
+<tr><td>Expectations</td><td>JSON</td><td>test-cases/testdata/expectations/hosting.json</td><td>Health, asset, error, cookie, and SQL expectation values</td></tr>
+<tr><td>Seed data</td><td>JSON</td><td>test-cases/testdata/seed-data/user.json</td><td>Test Identity user fixture</td></tr>
+<tr><td>WebApplicationFactory settings</td><td>Environment dictionary</td><td>HostingPostMigrationIT.cs</td><td>Overrides configuration and environment per test</td></tr>
+</tbody></table></div>
+<p>No Spring, external Config Server, Kubernetes, Docker Compose, Vault, or Azure Key Vault source was found in this workspace.</p>
+<h2 id="build-profiles">Build Profiles</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Profile</th><th>Activation</th><th>Purpose</th><th>Key Dependencies/Plugins</th>
+</tr></thead><tbody>
+<tr><td>Debug</td><td>MSBuild configuration default</td><td>Development compilation</td><td>Standard SDK build settings</td></tr>
+<tr><td>Release</td><td>MSBuild configuration</td><td>Published/optimized build</td><td>Standard SDK build settings</td></tr>
+<tr><td>Test</td><td>IsTestProject=true</td><td>xUnit integration test build</td><td>Mvc.Testing, EF InMemory, Test SDK</td></tr>
+</tbody></table></div>
+<p>No explicit custom MSBuild profile or conditional compilation symbol was found.</p>
+<h2 id="runtime-profiles">Runtime Profiles</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Profile</th><th>Activation Method</th><th>Config Files</th><th>Key Overrides</th>
+</tr></thead><tbody>
+<tr><td>Production</td><td>Default in hosting tests</td><td>appsettings.json plus test settings</td><td>Secure cookies, HSTS, HTTPS redirect, required SQL and key configuration</td></tr>
+<tr><td>Development</td><td>WebApplicationFactory UseEnvironment</td><td>appsettings plus test settings</td><td>Request-based secure cookies and ephemeral Data Protection</td></tr>
+<tr><td>App Service test variants</td><td>WEBSITE_INSTANCE_ID and HOME</td><td>Runtime dictionary</td><td>Durable key path under HOME</td></tr>
+</tbody></table></div>
+<h2 id="properties-inventory">Properties Inventory</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Property Key</th><th>Default</th><th>Profiles</th><th>Source</th>
+</tr></thead><tbody>
+<tr><td>ConnectionStrings:DefaultConnectionString</td><td>Empty in appsettings</td><td>Production/Development test overrides</td><td>SQL configuration or SQLCONNSTR fallback</td></tr>
+<tr><td>SQLCONNSTR_DefaultConnectionString</td><td>Null in tests</td><td>Production/Development</td><td>Environment-style fallback</td></tr>
+<tr><td>AllowedHosts</td><td>"*" application; store.example.test fixture</td><td>Production test</td><td>appsettings or fixture</td></tr>
+<tr><td>https_port</td><td>443 fixture</td><td>Test</td><td>Hosting fixture</td></tr>
+<tr><td>DataProtection:KeyPath</td><td>None; derived under HOME in App Service mode</td><td>Production test</td><td>Runtime setting or Azure environment</td></tr>
+<tr><td>WEBSITE_INSTANCE_ID</td><td>Empty in normal test fixture</td><td>App Service variants</td><td>Runtime environment</td></tr>
+<tr><td>HOME</td><td>Empty in normal test fixture</td><td>App Service variants</td><td>Runtime environment</td></tr>
+<tr><td>Authentication:Facebook:Enabled</td><td>false</td><td>All test fixtures</td><td>Hosting fixture</td></tr>
+<tr><td>Authentication:Google:Enabled</td><td>false</td><td>All test fixtures</td><td>Hosting fixture</td></tr>
+<tr><td>Authentication:Microsoft:Enabled</td><td>false</td><td>All test fixtures</td><td>Hosting fixture</td></tr>
+<tr><td>Authentication:Twitter:Enabled</td><td>false</td><td>All test fixtures</td><td>Hosting fixture</td></tr>
+</tbody></table></div>
+<p>The application also recognizes optional Authentication:<Provider>:ClientId and ClientSecret values. Logging keys for ASP.NET and EF Core are present in appsettings.</p>
+<h2 id="startup-parameters-resource-requirements">Startup Parameters & Resource Requirements</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th><th>JVM/Runtime Options</th><th>Memory</th><th>Instance Count</th>
+</tr></thead><tbody>
+<tr><td>Caldova test host</td><td>.NET 10 web host; no heap flags or container limits</td><td>Not specified</td><td>One in-process WebApplicationFactory instance per test</td></tr>
+<tr><td>Caldova web application</td><td>ASPNETCORE_ENVIRONMENT and Data Protection settings</td><td>Not specified</td><td>Not specified</td></tr>
+</tbody></table></div>
+<p>No JVM, container memory/CPU limit, K8s resource, or instance count configuration was found.</p>
+<h2 id="startup-dependency-chain">Startup Dependency Chain</h2>
+<ol>
+<li>ASP.NET Core creates the web host.</li>
+<li>SQL connection configuration must be present; startup rejects a missing connection.</li>
+<li>In production outside App Service, Data Protection key configuration must be absolute or derived from HOME.</li>
+<li>Optional authentication providers are validated only when enabled.</li>
+<li>The host exposes static files, health, routing, session, authentication, authorization, SignalR, and controllers.</li>
+</ol>
+<p>No Docker health probe or K8s readiness chain is configured in this workspace.</p>
+<h2 id="secrets-sensitive-configuration">Secrets & Sensitive Configuration</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Secret Reference</th><th>Type</th><th>Storage (masked)</th>
+</tr></thead><tbody>
+<tr><td>ConnectionStrings:DefaultConnectionString</td><td>SQL credentials or connection string</td><td>[MASKED]</td></tr>
+<tr><td>Authentication:<Provider>:ClientId</td><td>OAuth identifier</td><td>[MASKED]</td></tr>
+<tr><td>Authentication:<Provider>:ClientSecret</td><td>OAuth secret</td><td>[MASKED]</td></tr>
+<tr><td>DataProtection:KeyPath</td><td>Durable key storage location</td><td>[MASKED] or environment-derived path</td></tr>
+<tr><td>Test seed user password</td><td>Test credential</td><td>[MASKED]</td></tr>
+</tbody></table></div>
+<h3 id="secrets-provisioning-workflow">Secrets Provisioning Workflow</h3>
+<p>Secrets are supplied through external configuration or environment variables; no Key Vault, Vault, secret manager, or encrypted-property workflow is implemented in the assessed files. Production startup requires externally configured SQL connection state and Data Protection key storage. OAuth providers remain disabled unless enabled and their client identifiers/secrets are both present.</p>
+<h2 id="feature-flags">Feature Flags</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Flag Name</th><th>Default</th><th>Controlled By</th>
+</tr></thead><tbody>
+<tr><td>Authentication:<Provider>:Enabled</td><td>false</td><td>Environment/configuration</td></tr>
+<tr><td>ShowRecommendations</td><td>false</td><td>Hosting fixture</td></tr>
+<tr><td>sale query filter</td><td>false</td><td>/api/products sale query parameter</td></tr>
+</tbody></table></div>
+<p>No feature-management framework or LaunchDarkly-style remote toggle was found.</p>
+<h2 id="framework-runtime-versions">Framework & Runtime Versions</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Component</th><th>Version</th><th>Source</th>
+</tr></thead><tbody>
+<tr><td>Target .NET runtime</td><td>net10.0</td><td>Test and web project files</td></tr>
+<tr><td>Runtime framework patch</td><td>10.0.13</td><td>Caldova web project</td></tr>
+<tr><td>ASP.NET Core Identity EF</td><td>10.0.0</td><td>Web project</td></tr>
+<tr><td>EF Core SQL Server and InMemory</td><td>10.0.0</td><td>Project dependencies</td></tr>
+<tr><td>ASP.NET Core Mvc.Testing</td><td>10.0.0</td><td>Test project</td></tr>
+<tr><td>Newtonsoft.Json</td><td>13.0.3</td><td>Web project</td></tr>
+<tr><td>System.Runtime.Caching</td><td>10.0.0</td><td>Web project</td></tr>
+<tr><td>xUnit</td><td>2.9.3</td><td>Test project</td></tr>
+<tr><td>Microsoft.NET.Test.Sdk</td><td>17.14.1</td><td>Test project</td></tr>
+</tbody></table></div></div>
+</div>
+<div id="tab-workflows" class="tab-panel">
+  <div class="fact-content"><h1 id="core-business-workflows">Core Business Workflows</h1>
+<p>The application supports an asset and store workflow covering catalog browsing, shopping cart management, authenticated purchasing, raincheck handling, account management, and administrative order operations.</p>
+<h2 id="domain-entities">Domain Entities</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Entity</th><th>Service / Bounded Context</th><th>Description</th><th>Key Relationships</th>
+</tr></thead><tbody>
+<tr><td>Product</td><td>Catalog</td><td>Sellable product with price and inventory data</td><td>Category, cart items, order details, rainchecks</td></tr>
+<tr><td>Category</td><td>Catalog</td><td>Product grouping and merchandising category</td><td>Has products</td></tr>
+<tr><td>CartItem</td><td>Shopping</td><td>A product quantity attached to a cart/session</td><td>Belongs to Product</td></tr>
+<tr><td>Order</td><td>Checkout</td><td>Customer purchase with shipping and contact details</td><td>Has order details</td></tr>
+<tr><td>OrderDetail</td><td>Checkout</td><td>Purchased product quantity and unit price</td><td>Links Order and Product</td></tr>
+<tr><td>Raincheck</td><td>Promotions/Store</td><td>Deferred purchase opportunity</td><td>Links Product and issuing Store</td></tr>
+<tr><td>Store</td><td>Promotions/Store</td><td>Physical or logical issuer of rainchecks</td><td>Issues rainchecks</td></tr>
+<tr><td>ApplicationUser</td><td>Identity</td><td>Customer identity and authentication principal</td><td>Assigned Identity roles</td></tr>
+</tbody></table></div>
+<h2 id="service-to-domain-mapping">Service-to-Domain Mapping</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th><th>Domain Context</th><th>Owned Entities</th><th>External Dependencies</th>
+</tr></thead><tbody>
+<tr><td>Store and Search</td><td>Catalog</td><td>Product, Category</td><td>EF Core, product search</td></tr>
+<tr><td>Shopping Cart</td><td>Cart</td><td>CartItem</td><td>EF Core, session, shipping tax calculator</td></tr>
+<tr><td>Checkout and Orders</td><td>Sales</td><td>Order, OrderDetail</td><td>Identity, EF Core</td></tr>
+<tr><td>Raincheck API</td><td>Promotions</td><td>Raincheck</td><td>EF Core query service</td></tr>
+<tr><td>Account and Admin</td><td>Identity and Administration</td><td>ApplicationUser, role data</td><td>ASP.NET Identity, authorization</td></tr>
+</tbody></table></div>
+<p>These contexts remain within one application and share one EF Core context rather than independent services.</p>
+<h2 id="primary-workflows">Primary Workflows</h2>
+<h3 id="workflow-1-browse-and-add-to-cart">Workflow 1: Browse and Add to Cart</h3>
+<p>The shopper opens the store or shopping-cart page, identifies a product, and invokes add-to-cart. The cart resolves items against the current session, loads or creates the product-backed item, updates quantity, persists changes, and returns to the cart view.</p>
+<p>Business rules include product existence, cart item quantity mutation, and cart cost calculation.</p>
+<h3 id="workflow-2-authenticate-and-view-orders">Workflow 2: Authenticate and View Orders</h3>
+<p>The shopper requests login or a protected order page. Login emits an antiforgery token and posts credentials. Valid credentials create a secure Identity cookie and redirect to the requested order page; invalid credentials return the login page with an error and no Identity cookie.</p>
+<p>Protected pages reject anonymous or unauthorized users and redirect to login.</p>
+<h3 id="workflow-3-create-and-review-an-order">Workflow 3: Create and Review an Order</h3>
+<p>An authenticated user submits checkout details and cart contents. The checkout process creates order and order-detail data, calculates totals, and records customer delivery fields. Orders can later be filtered and reviewed through the order query workflow.</p>
+<p>Business validation includes required shipping fields, postal/email/phone formats, unique email identity, password requirements, and account lockout after repeated failures.</p>
+<h3 id="workflow-4-issue-or-retrieve-rainchecks">Workflow 4: Issue or Retrieve Rainchecks</h3>
+<p>The raincheck API lists rainchecks, retrieves one by ID, or creates a raincheck. Missing IDs return NotFound and invalid key values are rejected by range/argument checks.</p>
+<h2 id="cross-service-data-flows">Cross-Service Data Flows</h2>
+<p>No microservice gateway or cross-service transaction exists. Within the monolith, cart, order, and raincheck workflows join Product records to aggregate line items or pricing. The application does not expose a gateway composition endpoint; data is loaded directly through EF Core. Test fixtures verify that protected and API flows fail predictably without a SQL server connection in isolated mode.</p>
+<h2 id="business-workflow-sequence">Business Workflow Sequence</h2>
+<div class="mermaid">
+sequenceDiagram
+    participant Shopper
+    participant Web as "Store Web"
+    participant Auth as "Identity"
+    participant Cart as "Cart Workflow"
+    participant DB as "Database"
+
+    Shopper->>Web: Browse or open cart
+    Web->>Cart: Resolve session cart
+    Cart->>DB: Load cart products
+    DB-->>Cart: Cart and product records
+    Cart-->>Web: Cart totals
+    Web-->>Shopper: Shopping cart page
+
+    Shopper->>Web: Submit checkout
+    Web->>Auth: Require authenticated principal
+    alt Authenticated
+        Web->>Cart: Validate cart and shipping fields
+        alt Validation passes
+            Cart->>DB: Create Order and OrderDetails
+            DB-->>Cart: Saved purchase
+            Cart-->>Shopper: Order confirmation
+        else Validation fails
+            Cart-->>Shopper: Show corrected checkout form
+        end
+    else Anonymous
+        Auth-->>Web: Login required
+        Web-->>Shopper: Redirect to login
+    end
+</div>
+<h2 id="business-rules-decision-logic">Business Rules & Decision Logic</h2>
+<p><strong>Business Rules</strong></p>
+<ul>
+<li>Product title, SKU, description, price, and inventory have required or range constraints.</li>
+<li>Order contact fields are required and constrained in length; email and phone fields use format validation.</li>
+<li>Product prices and cost summaries use decimal currency values with precision configured for persistence.</li>
+<li>ASP.NET Identity requires unique email addresses, a minimum password length, and applies account lockout after repeated failures.</li>
+<li>The cart stores item quantities and derives item counts and totals for the cart view.</li>
+<li>Administrator operations are restricted to users with the configured Admin role.</li>
+</ul>
+<p><strong>Cross-Cutting Concerns</strong></p>
+<ul>
+<li>Checkout and cart mutations persist changes through EF Core; the test suite has no direct transaction coverage for distributed compensation.</li>
+<li>Production and test clients receive problem JSON instead of exposed SQL failure details.</li>
+<li>Telemetry traces and events record cart and server operations.</li>
+<li>Authorization is enforced for protected Account, Checkout, Orders, Manage, and Admin workflows.</li>
+</ul></div>
+</div>
+<div id="tab-deps" class="tab-panel">
+  <div class="fact-content"><h1 id="dependency-map">Dependency Map</h1>
+<p>The hosting test project declares 5 direct dependencies, including 3 test-runtime packages and 2 application packages exercised through its project reference.</p>
+<h2 id="dependencies">Dependencies</h2>
+<div class="mermaid">
+flowchart LR
+    App["Caldova.Hosting.Tests"]
+
+    subgraph Web["Web Framework and Test Hosting"]
+        MvcTesting["ASP.NET Core Mvc.Testing v10.0.0"]
+    end
+    subgraph DB["Database and ORM"]
+        EFInMemory["EF Core InMemory v10.0.0"]
+    end
+    subgraph Util["Utilities"]
+        TestSdk["Microsoft.NET.Test.Sdk v17.14.1"]
+        ProjectRef["Referenced Caldova web application"]
+    end
+
+    App -->|"hosting"| MvcTesting
+    App -->|"isolated database"| EFInMemory
+    App -->|"test execution"| TestSdk
+    App -->|"application under test"| ProjectRef
+</div>
+<h3 id="dependency-summary">Dependency Summary</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Category</th><th>Count</th><th>Key Libraries</th><th>Notes</th>
+</tr></thead><tbody>
+<tr><td>Web Framework and Test Hosting</td><td>1</td><td>Microsoft.AspNetCore.Mvc.Testing 10.0.0</td><td>Creates in-process ASP.NET Core hosts</td></tr>
+<tr><td>Database and ORM</td><td>1</td><td>Microsoft.EntityFrameworkCore.InMemory 10.0.0</td><td>Replaces SQL Server in most tests</td></tr>
+<tr><td>Test utilities</td><td>3</td><td>Microsoft.NET.Test.Sdk, xUnit, xUnit runner</td><td>Main test infrastructure</td></tr>
+</tbody></table></div>
+<p>The count above separates test-scoped infrastructure from runtime application dependencies.</p>
+<h3 id="version-compatibility-risks">Version & Compatibility Risks</h3>
+<p>The test project targets .NET 10.0 and uses aligned 10.0.0 Microsoft packages, which is appropriate if the project and SDK remain synchronized. The xUnit runner is version 3.1.4 while the xUnit core library is 2.9.3; this is an allowed runner/core pairing but may warrant periodic compatibility verification.</p>
+<h3 id="notable-observations">Notable Observations</h3>
+<ul>
+<li>EF InMemory is used for isolation, while production is SQL Server-backed, so provider-specific behavior is not fully covered.</li>
+<li>The test project has a direct project reference to the web application, avoiding package publication as an integration boundary.</li>
+<li>Test dependencies are declared directly and the test-data directory is copied to the output directory.</li>
+</ul>
+<h2 id="test-dependencies">Test Dependencies</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Framework</th><th>Version</th><th>Notes</th>
+</tr></thead><tbody>
+<tr><td>Microsoft.AspNetCore.Mvc.Testing</td><td>10.0.0</td><td>Runtime integration-test hosting</td></tr>
+<tr><td>Microsoft.EntityFrameworkCore.InMemory</td><td>10.0.0</td><td>Isolated EF data store</td></tr>
+<tr><td>Microsoft.NET.Test.Sdk</td><td>17.14.1</td><td>Test discovery and execution</td></tr>
+<tr><td>xUnit</td><td>2.9.3</td><td>Facts and theories</td></tr>
+<tr><td>xUnit runner visualstudio</td><td>3.1.4</td><td>Visual Studio test adapter; private assets</td></tr>
+</tbody></table></div>
+<p>Total test-scope dependencies: 5</p>
+<p>The suite provides web-host, HTTP, identity, cookie, Data Protection, and EF guard coverage. No explicit contract-testing or snapshot-testing package is declared.</p></div>
+</div>
+<div id="tab-data" class="tab-panel">
+  <div class="fact-content"><h1 id="data-architecture-persistence-layer">Data Architecture & Persistence Layer</h1>
+<p>The data layer contains a single EF Core context with commercial, cart, store, and ASP.NET Identity entities. The production provider is SQL Server, while hosting tests use EF InMemory.</p>
+<h2 id="database-configuration">Database Configuration</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Service/Module</th><th>DB Type</th><th>Profile</th><th>Driver</th><th>Connection</th><th>Migration Tool</th>
+</tr></thead><tbody>
+<tr><td>Caldova web app</td><td>SQL Server</td><td>Production/other</td><td>Microsoft.EntityFrameworkCore.SqlServer 10.0.0</td><td>DefaultConnectionString or SQLCONNSTR_DefaultConnectionString; must be configured</td><td>EF migration files under Migrations</td></tr>
+<tr><td>Hosting test host</td><td>EF InMemory</td><td>Production and Development test fixtures</td><td>EF Core InMemory 10.0.0</td><td>Unique GUID database name</td><td>None; test-created model</td></tr>
+<tr><td>Test SQL failure host</td><td>SQL Server configuration but intercepted</td><td>Production failSql fixture</td><td>SQL interceptor</td><td>Mocked; SQL connection opening is rejected</td><td>None</td></tr>
+</tbody></table></div>
+<p>The test fixture supplies a SQL-shaped configuration but normally removes registered DbContext options and adds EF InMemory. Development tests may use an ephemeral Data Protection provider.</p>
+<h2 id="data-ownership-per-service">Data Ownership per Service</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th><th>Tables Owned</th><th>ORM Framework</th><th>Caching</th><th>Notes</th>
+</tr></thead><tbody>
+<tr><td>Caldova web application</td><td>Products, Categories, Orders, OrderDetails, CartItems, Rainchecks, Stores, Identity tables</td><td>EF Core 10</td><td>Distributed memory cache</td><td>Single application owns the model and shared relational database</td></tr>
+<tr><td>Hosting test host</td><td>Same entities in isolated EF InMemory store</td><td>EF Core InMemory</td><td>Session cookie state only</td><td>No persistent test database</td></tr>
+</tbody></table></div>
+<h2 id="entity-model">Entity Model</h2>
+<div class="mermaid">
+erDiagram
+    Category ||--o{ Product : "contains"
+    Product ||--o{ CartItem : "is in"
+    Product ||--o{ OrderDetail : "is ordered as"
+    Product ||--o{ Raincheck : "has"
+    Store ||--o{ Raincheck : "issues"
+    Order ||--o{ OrderDetail : "contains"
+    ApplicationUser o{--o{ IdentityRole : "assigned"
+
+    ApplicationUser {
+        string Id PK
+        string UserName UK
+        string Email UK
+        string Name
+        string PasswordHash
+        string SecurityStamp
+    }
+    Category {
+        int CategoryId PK
+        string Name
+        string Description
+        string ImageUrl
+    }
+    Product {
+        int ProductId PK
+        string SkuNumber
+        int CategoryId FK
+        string Title
+        decimal Price
+        decimal SalePrice
+        string Description
+        int Inventory
+    }
+    CartItem {
+        int CartItemId PK
+        string CartId
+        int ProductId FK
+        int Count
+    }
+    Order {
+        int OrderId PK
+        string Username
+        string Name
+        string Address
+        string City
+        string State
+        string PostalCode
+        string Country
+        string Phone
+        string Email
+        decimal Total
+    }
+    OrderDetail {
+        int OrderDetailId PK
+        int OrderId FK
+        int ProductId FK
+        int Count
+        decimal UnitPrice
+    }
+    Raincheck {
+        int RaincheckId PK
+        int ProductId FK
+        int StoreId FK
+        string Name
+        int Count
+        double SalePrice
+    }
+    Store {
+        int StoreId PK
+        string Name
+    }
+</div>
+<h2 id="key-repository-methods">Key Repository Methods</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th><th>Repository</th><th>Notable Methods</th><th>Purpose</th>
+</tr></thead><tbody>
+<tr><td>Store application</td><td>ICaldovaAssetManagerContext</td><td>DbSets for Products, Orders, CartItems, and others</td><td>Central EF data access surface</td></tr>
+<tr><td>Store application</td><td>IOrdersQuery</td><td>IndexHelperAsync; FindOrderAsync</td><td>Filter order history and find an order</td></tr>
+<tr><td>Store application</td><td>IRaincheckQuery</td><td>GetAllAsync; FindAsync; AddAsync</td><td>Read or create rainchecks</td></tr>
+<tr><td>Store application</td><td>IProductSearch</td><td>Search contract</td><td>Locate products for store/search pages</td></tr>
+<tr><td>Store application</td><td>IShippingTaxCalculator</td><td>CalculateCost</td><td>Compute cart/order cost summary</td></tr>
+</tbody></table></div>
+<p>Standard inherited EF CRUD operations are not repeated.</p>
+<h2 id="caching-strategy">Caching Strategy</h2>
+<p>The application registers ASP.NET Core distributed memory cache and session middleware. Session and authentication cookies are the configured state mechanism, while no explicit entity-level cache attributes or Redis provider were identified. EF data is not configured with a second-level cache. Shopping-cart and layout data are reconstructed from the database/session identity for each request.</p>
+<h2 id="data-ownership-boundaries">Data Ownership Boundaries</h2>
+<p>The monolith uses one logical SQL Server database and EF Core context. All bounded contexts share this store rather than database-per-service isolation. There is no microservice cross-store access; direct DbContext access is used inside the application and controllers. The SQL guard used by integration tests demonstrates an explicit prohibition on unexpected SQL access during in-memory operations.</p>
+<h3 id="data-classification-sensitivity">Data Classification & Sensitivity</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Entity</th><th>Sensitive Fields</th><th>Classification</th><th>Controls in Place</th>
+</tr></thead><tbody>
+<tr><td>ApplicationUser</td><td>Email, identity and password hash</td><td>PII</td><td>ASP.NET Identity password hashing and secure cookies; no field-level masking documented</td></tr>
+<tr><td>Order</td><td>Name, address, city, state, postal code, country, phone, email, username</td><td>PII</td><td>No field-level encryption or masking identified</td></tr>
+<tr><td>CartItem</td><td>Session/cart identifier, product association</td><td>Low/session data</td><td>Session and antiforgery cookies are HttpOnly and environment-dependent SecurePolicy</td></tr>
+<tr><td>Product, Category, Store, Raincheck</td><td>Commercial and operational fields</td><td>None or internal</td><td>No special classification controls identified</td></tr>
+</tbody></table></div></div>
+</div>
+<p class="footer">Your feedback is invaluable &mdash; <a href="https://aka.ms/ghcp-appmod/feedback">Share feedback</a></p>
+<script>
+function toggleRow(rowId, triggerRow) {
+  var detail = document.getElementById(rowId);
+  var btn = document.getElementById('btn-' + rowId);
+  if (!detail) return;
+  var visible = detail.style.display !== 'none';
+  detail.style.display = visible ? 'none' : 'table-row';
+  if (btn) btn.classList.toggle('open', !visible);
+}
+(function() {
+  var nav = document.querySelector('.tab-nav');
+  if (!nav) return;
+  nav.addEventListener('click', function(e) {
+    var btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    var targetId = btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    var panel = document.getElementById(targetId);
+    if (panel) {
+      panel.classList.add('active');
+      if (window.__mermaidReady) { window.__renderMermaidIn(panel); }
+    }
+  });
+})();
+
+// ── Diagram lightbox ────────────────────────────────────────
+(function() {
+  var lightbox = document.getElementById('diagram-lightbox');
+  var inner = document.getElementById('diagram-lightbox-inner');
+  var closeBtn = document.getElementById('diagram-lightbox-close');
+  if (!lightbox || !inner || !closeBtn) return;
+
+  var scale = 1;
+  var translateX = 0;
+  var translateY = 0;
+  var isDragging = false;
+  var dragStartX = 0;
+  var dragStartY = 0;
+
+  function applyTransform() {
+    var svg = inner.querySelector('svg');
+    if (svg) {
+      svg.style.transform = 'translate(' + translateX + 'px, ' + translateY + 'px) scale(' + scale + ')';
+      svg.style.transformOrigin = 'center center';
+      svg.style.transition = 'none';
+    }
+  }
+
+  function resetTransform() {
+    scale = 1; translateX = 0; translateY = 0;
+    applyTransform();
+  }
+
+  function openLightbox(svgEl) {
+    inner.innerHTML = svgEl.outerHTML;
+    var injected = inner.querySelector('svg');
+    if (injected) {
+      injected.removeAttribute('width');
+      injected.removeAttribute('height');
+      injected.style.cursor = 'grab';
+    }
+    resetTransform();
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    inner.innerHTML = '';
+    document.body.style.overflow = '';
+    resetTransform();
+  }
+
+  inner.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    var delta = e.deltaY > 0 ? 0.9 : 1.1;
+    scale = Math.min(Math.max(scale * delta, 0.3), 8);
+    applyTransform();
+  }, { passive: false });
+
+  inner.addEventListener('mousedown', function(e) {
+    if (e.button !== 0) return;
+    isDragging = true;
+    dragStartX = e.clientX - translateX;
+    dragStartY = e.clientY - translateY;
+    var svg = inner.querySelector('svg');
+    if (svg) { svg.style.cursor = 'grabbing'; }
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', function(e) {
+    if (!isDragging) return;
+    translateX = e.clientX - dragStartX;
+    translateY = e.clientY - dragStartY;
+    applyTransform();
+  });
+
+  document.addEventListener('mouseup', function() {
+    if (!isDragging) return;
+    isDragging = false;
+    var svg = inner.querySelector('svg');
+    if (svg) { svg.style.cursor = 'grab'; }
+  });
+
+  inner.addEventListener('dblclick', function() { resetTransform(); });
+
+  document.addEventListener('click', function(e) {
+    var card = e.target.closest('.mermaid');
+    if (!card) return;
+    if (e.target.closest('.diagram-lightbox-close')) return;
+    var svg = card.querySelector('svg');
+    if (svg) { openLightbox(svg); }
+  });
+
+  closeBtn.addEventListener('click', closeLightbox);
+
+  lightbox.addEventListener('click', function(e) {
+    if (e.target === lightbox) { closeLightbox(); }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { closeLightbox(); }
+  });
+})();
+
+var _currentTarget = '';
+
+function toggleMultiSelect(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  document.querySelectorAll('.multi-select.open').forEach(function(ms) { if (ms.id !== id) ms.classList.remove('open'); });
+  el.classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.multi-select')) {
+    document.querySelectorAll('.multi-select.open').forEach(function(ms) { ms.classList.remove('open'); });
+  }
+});
+
+function getMultiSelectValues(msId) {
+  var el = document.getElementById(msId);
+  if (!el) return [];
+  var checked = el.querySelectorAll('input[type=checkbox]:checked');
+  var vals = [];
+  for (var i = 0; i < checked.length; i++) vals.push(checked[i].value);
+  return vals;
+}
+
+function onMultiSelectChange(msId, label) {
+  var el = document.getElementById(msId);
+  if (!el) return;
+  var vals = getMultiSelectValues(msId);
+  var total = el.querySelectorAll('input[type=checkbox]').length;
+  var btn = el.querySelector('.multi-select-btn');
+  if (btn) {
+    btn.textContent = vals.length > 0 && vals.length < total ? label + ' (' + vals.length + ')' : label;
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  var selectedDomains = getMultiSelectValues('domain-ms');
+  var selectedCrits = getMultiSelectValues('criticality-ms');
+
+  var sections = document.querySelectorAll('.issue-section');
+  for (var i = 0; i < sections.length; i++) {
+    var domain = sections[i].getAttribute('data-domain');
+    sections[i].style.display = (selectedDomains.length === 0 || selectedDomains.indexOf(domain) >= 0) ? '' : 'none';
+  }
+
+  var rows = document.querySelectorAll('.issue-row');
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var section = row.closest('.issue-section');
+    if (section && section.style.display === 'none') {
+      row.style.display = 'none';
+      var next = row.nextElementSibling;
+      if (next && next.classList.contains('detail-row')) next.style.display = 'none';
+      continue;
+    }
+
+    var show = true;
+    if (_currentTarget && row.hasAttribute('data-targets')) {
+      var targetsStr = row.getAttribute('data-targets');
+      if (targetsStr && targetsStr !== '{}') {
+        try {
+          var targets = JSON.parse(targetsStr);
+          if (Object.keys(targets).length > 0 && !targets[_currentTarget]) {
+            show = false;
+          }
+        } catch(e) {}
+      }
+    }
+
+    if (show && selectedCrits.length > 0) {
+      var crit = row.getAttribute('data-criticality');
+      if (selectedCrits.indexOf(crit) < 0) show = false;
+    }
+
+    row.style.display = show ? '' : 'none';
+    var nextRow = row.nextElementSibling;
+    if (nextRow && nextRow.classList.contains('detail-row')) {
+      if (!show) nextRow.style.display = 'none';
+    }
+  }
+}
+
+function clearAllFilters() {
+  document.querySelectorAll('.multi-select input[type=checkbox]').forEach(function(cb) { cb.checked = false; });
+  var domainBtn = document.querySelector('#domain-ms .multi-select-btn');
+  if (domainBtn) domainBtn.textContent = 'Domain';
+  var critBtn = document.querySelector('#criticality-ms .multi-select-btn');
+  if (critBtn) critBtn.textContent = 'Criticality';
+  applyFilters();
+}
+
+function onTargetChange(targetId) {
+  _currentTarget = targetId;
+  var rows = document.querySelectorAll('.issue-row[data-targets]');
+  var totalEffort = 0;
+  var domainCrits = {};
+
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var targets = JSON.parse(row.getAttribute('data-targets'));
+    var section = row.closest('.issue-section');
+    var domain = section ? section.getAttribute('data-domain') : '';
+
+    if (!targets || Object.keys(targets).length === 0) {
+      var sp = parseFloat(row.querySelector('.sp-cell').textContent) || 0;
+      totalEffort += sp;
+      if (!domainCrits[domain]) domainCrits[domain] = {mandatory:0,potential:0,optional:0};
+      var crit = row.getAttribute('data-criticality') || 'optional';
+      domainCrits[domain][crit] = (domainCrits[domain][crit] || 0) + 1;
+      continue;
+    }
+
+    var override = targets[targetId];
+    if (!override) {
+      continue;
+    }
+
+    var newSeverity = (override.severity || row.getAttribute('data-default-severity') || '').toLowerCase();
+    row.setAttribute('data-criticality', newSeverity);
+    var critCell = row.querySelector('.crit-cell');
+    if (critCell) {
+      var critText = newSeverity === 'mandatory' ? 'Mandatory' : newSeverity === 'potential' ? 'Potential' : 'Optional';
+      var cssClass = newSeverity === 'mandatory' ? 'crit-square-mandatory' : newSeverity === 'potential' ? 'crit-square-potential' : 'crit-square-optional';
+      critCell.innerHTML = '<span class="crit-label"><span class="crit-square ' + cssClass + '"></span>' + critText + '</span>';
+    }
+
+    var newEffort = override.effort !== undefined ? override.effort : parseFloat(row.getAttribute('data-default-effort')) || 0;
+    var spCell = row.querySelector('.sp-cell');
+    if (spCell) spCell.textContent = newEffort;
+    totalEffort += newEffort;
+
+    if (!domainCrits[domain]) domainCrits[domain] = {mandatory:0,potential:0,optional:0};
+    domainCrits[domain][newSeverity] = (domainCrits[domain][newSeverity] || 0) + 1;
+  }
+
+  var secSection = document.querySelector('.issue-section[data-domain="security"]');
+  if (secSection) {
+    var secRows = secSection.querySelectorAll('.issue-row');
+    for (var j = 0; j < secRows.length; j++) {
+      if (!secRows[j].hasAttribute('data-targets') || secRows[j].getAttribute('data-targets') === '') {
+        var sp = parseFloat(secRows[j].querySelector('.sp-cell').textContent) || 0;
+        totalEffort += sp;
+        if (!domainCrits['security']) domainCrits['security'] = {mandatory:0,potential:0,optional:0};
+        var sc = secRows[j].getAttribute('data-criticality') || 'optional';
+        domainCrits['security'][sc] = (domainCrits['security'][sc] || 0) + 1;
+      }
+    }
+  }
+
+  var label = totalEffort < 20 ? 'S' : totalEffort < 50 ? 'M' : totalEffort < 100 ? 'L' : 'XL';
+  var effortEl = document.getElementById('effort-display');
+  if (effortEl) effortEl.textContent = label + ' (total story points: ' + totalEffort + ')';
+
+  updateDonuts(domainCrits);
+  applyFilters();
+}
+
+function updateDonuts(domainCrits) {
+  var container = document.getElementById('donut-container');
+  if (!container) return;
+  container.innerHTML = '';
+  var domainNames = {'cloud-readiness':'Cloud Readiness','java-upgrade':'Java Upgrade','dotnet-upgrade':'DotNET Upgrade','security':'Security'};
+  var domainOrder = ['cloud-readiness','java-upgrade','dotnet-upgrade','security'];
+  for (var d = 0; d < domainOrder.length; d++) {
+    var key = domainOrder[d];
+    var c = domainCrits[key];
+    if (!c || (c.mandatory + c.potential + c.optional) === 0) continue;
+    var total = c.mandatory + c.potential + c.optional;
+    var div = document.createElement('div');
+    div.className = 'domain-summary-item';
+    div.innerHTML = buildDonutSvg(c.mandatory, c.potential, c.optional) +
+      '<h3>' + domainNames[key] + '</h3>' +
+      '<div class="count">' + total + ' issue' + (total !== 1 ? 's' : '') + '</div>';
+    container.appendChild(div);
+  }
+}
+
+function buildDonutSvg(m, p, o) {
+  var total = m + p + o;
+  if (total === 0) return '<svg viewBox="0 0 100 100" width="100" height="100" style="display:block;margin:0 auto;"><circle cx="50" cy="50" r="35" fill="none" stroke="#d0d7de" stroke-width="15" opacity="0.5"/></svg>';
+  var r = 35, circ = 2 * Math.PI * r, offset = 0;
+  var svg = '<svg viewBox="0 0 100 100" width="100" height="100" style="display:block;margin:0 auto;transform:rotate(-90deg);">';
+  var segs = [{c:m,color:'var(--color-mandatory)'},{c:p,color:'var(--color-potential)'},{c:o,color:'var(--color-optional)'}];
+  for (var i = 0; i < segs.length; i++) {
+    if (segs[i].c === 0) continue;
+    var segLen = (segs[i].c / total) * circ;
+    var gap = total > segs[i].c ? 1.5 : 0;
+    var drawLen = Math.max(segLen - gap, 0.5);
+    svg += '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="' + segs[i].color + '" stroke-width="15" stroke-dasharray="' + drawLen.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '"/>';
+    offset += segLen;
+  }
+  svg += '</svg>';
+  return svg;
+}
+</script>
+<script>document.addEventListener('DOMContentLoaded', function() { onTargetChange('AppService.Windows'); });</script>
+</div></body></html>
