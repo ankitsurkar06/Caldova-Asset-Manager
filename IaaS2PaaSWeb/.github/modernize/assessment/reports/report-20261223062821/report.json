@@ -2775,7 +2775,7 @@
     },
     "Connection.0001": {
       "id": "Connection.0001",
-      "description": "Connection string detected. It may not be available when your app is migrated to Azure.\n\nReview and ensure it works from Azure. If you are connecting to a database, you might need to migrate the database to Azure. There are multiple ways to do it:\n    1. Migrate to Azure SQL Database for additional benefits (see the link below).\n    2. Consider Azure SQL Managed Instance if you need features that are not available in Azure SQL Database and you don\u2019t want to use a VM.\n    3. Migrate your database servers directly to SQL Server on Azure VMs.\n\nTo assess database migration effort, you can use Azure Migrate tool, see the link below.",
+      "description": "Connection string detected. It may not be available when your app is migrated to Azure.\n\nReview and ensure it works from Azure. If you are connecting to a database, you might need to migrate the database to Azure. There are multiple ways to do it:\n    1. Migrate to Azure SQL Database for additional benefits (see the link below).\n    2. Consider Azure SQL Managed Instance if you need features that are not available in Azure SQL Database and you don’t want to use a VM.\n    3. Migrate your database servers directly to SQL Server on Azure VMs.\n\nTo assess database migration effort, you can use Azure Migrate tool, see the link below.",
       "title": "Connection string is detected",
       "severity": "potential",
       "effort": 3,
@@ -2885,7 +2885,7 @@
     },
     "HTTP.0001": {
       "id": "HTTP.0001",
-      "description": "Your application is trying to reach external resources via HTTP protocol.\n\nFor Managed Instance on App Service, secure connectivity to internal/on-prem HTTP services is managed via plan-level VNet integration and private endpoints. Keep inbound traffic restricted to 80/443; capture any required HTTP config in install scripts. Use Bastion JIT RDP only for diagnostics\u2014persist all changes via install scripts. Outbound traffic does not impose similar restrictions.\n\nWhile if targeting other Azure compute services, ensure the resources it is trying to reach are accessible from the Azure environment. If those HTTP requests are sent to internal services or services hosted on-prem, you probably will need to migrate those services to Azure as well.\n\nAlso, keep in mind that Azure App Service supports port 80 for HTTP and port 443 for HTTPS traffic. If you are using any other ports, you need to update them before moving to Azure.",
+      "description": "Your application is trying to reach external resources via HTTP protocol.\n\nFor Managed Instance on App Service, secure connectivity to internal/on-prem HTTP services is managed via plan-level VNet integration and private endpoints. Keep inbound traffic restricted to 80/443; capture any required HTTP config in install scripts. Use Bastion JIT RDP only for diagnostics—persist all changes via install scripts. Outbound traffic does not impose similar restrictions.\n\nWhile if targeting other Azure compute services, ensure the resources it is trying to reach are accessible from the Azure environment. If those HTTP requests are sent to internal services or services hosted on-prem, you probably will need to migrate those services to Azure as well.\n\nAlso, keep in mind that Azure App Service supports port 80 for HTTP and port 443 for HTTPS traffic. If you are using any other ports, you need to update them before moving to Azure.",
       "title": "Access to external resources via HTTP is detected",
       "severity": "potential",
       "effort": 3,
@@ -2952,7 +2952,7 @@
     },
     "Scale.0004": {
       "id": "Scale.0004",
-      "description": "Potential duplex communication is detected.\n\nWebSockets work in most Azure environments and will not block migration. However, they need to be carefully reviewed to ensure the application will work correctly when it is scaled out.\n\nApplications may require a communication backplane if broadcasting a message from one scaled out instance should also broadcast that message from other instances. Similarly, it may be necessary to enable session affinity if it\u2019s required that users reconnect to the same server after a disconnect.\n\nSimilar issues could arise when server sent event streams are used (response content type \u0022text/event-stream\u0022).",
+      "description": "Potential duplex communication is detected.\n\nWebSockets work in most Azure environments and will not block migration. However, they need to be carefully reviewed to ensure the application will work correctly when it is scaled out.\n\nApplications may require a communication backplane if broadcasting a message from one scaled out instance should also broadcast that message from other instances. Similarly, it may be necessary to enable session affinity if it’s required that users reconnect to the same server after a disconnect.\n\nSimilar issues could arise when server sent event streams are used (response content type \"text/event-stream\").",
       "title": "Potential duplex communication is detected",
       "severity": "optional",
       "effort": 3,
@@ -2972,5 +2972,21 @@
       ],
       "labels": []
     }
-  }
+  },
+  "security": [
+    {
+      "id": "CWE-778",
+      "title": "Insufficient Logging",
+      "category": "Credentials & Secrets",
+      "severity": "potential",
+      "description": "A credentials/secrets checklist item was reported as FOUND. Source details are omitted to avoid reproducing potentially sensitive credential material.",
+      "evidence": {
+        "files": [
+          "Caldova-Asset-Manager.Website/Controllers/AccountController.cs"
+        ],
+        "explanation": "The source result reported this item as FOUND; its detailed evidence is intentionally withheld to prevent disclosure of secret values."
+      },
+      "storyPoint": 3
+    }
+  ]
 }
